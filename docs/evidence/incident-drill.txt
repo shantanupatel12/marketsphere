@@ -1,0 +1,12 @@
+
+=== FinCore incident drill (simulated money, local database) ===
+
+PASS  1. 25 parallel transfers of 10 from a balance of 100: exactly 10 succeed  -> 10 succeeded, 15 rejected
+PASS  1. payer balance is 0 and never negative  -> payer=0.0000 payee=100.0000
+PASS  2. same webhook delivered 12 times credits exactly once  -> balance=250.0000
+PASS  3. failed settlement after spending: wallet is NOT pushed negative, alert raised for humans  -> outcome=failed
+PASS  4. reversal restores the money; a second reversal is blocked  -> restored=80.0000, second=blocked
+PASS  5. UPDATE and DELETE on ledger entries are rejected by the database  -> update=blocked, delete=blocked
+PASS  6. total debits equal total credits, and no account balance has drifted from its entries  -> {"entriesBalanced":true,"totalDebitMinusCredit":"0.0000","accountsDriftedFromLedger":0,"sumOfAllBalances":"0.0000","healthy":true}
+
+7/7 checks passed.

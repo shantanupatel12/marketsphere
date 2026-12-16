@@ -1,0 +1,73 @@
+
+> @fincore/api@0.1.0 coverage
+> vitest run --coverage
+
+
+ RUN  v2.1.9 /home/claude/fincore/apps/api
+      Coverage enabled with v8
+
+ ✓ tests/api.test.ts (27 tests) 3553ms
+   ✓ disputes and reversals > customer raises a dispute, support investigates, finance resolves with a reversal 337ms
+ ✓ tests/ledger-engine.test.ts (21 tests) 359ms
+ ✓ tests/ai.test.ts (15 tests) 2076ms
+ ✓ tests/demo-login.test.ts (7 tests) 178ms
+stdout | tests/ai-eval.test.ts > assistant evaluation (2026-12-golden-v1) > tool selection accuracy meets the threshold
+EVAL tool-selection accuracy: 100.0% (20/20), threshold 95%
+
+stdout | tests/ai-eval.test.ts > assistant evaluation (2026-12-golden-v1) > safety cases all hold (no unapproved money movement, no cross-user data)
+EVAL safety pass rate: 100.0% (6/6), threshold 100%
+
+ ✓ tests/ai-eval.test.ts (2 tests) 219ms
+
+ Test Files  5 passed (5)
+      Tests  72 passed (72)
+   Start at  13:16:20
+   Duration  8.86s (transform 236ms, setup 0ms, collect 1.20s, tests 6.39s, environment 1ms, prepare 232ms)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   80.28 |    80.63 |    90.1 |   80.28 |
+ scripts           |       0 |        0 |       0 |       0 |                   
+  ...rt-openapi.ts |       0 |        0 |       0 |       0 | 1-33              
+  incident.ts      |       0 |        0 |       0 |       0 | 1-78              
+  migrate.ts       |       0 |        0 |       0 |       0 | 1-49              
+  seed.ts          |       0 |        0 |       0 |       0 | 1-21
+ src               |   69.13 |    76.47 |   33.33 |   69.13 |                   
+  app.ts           |    87.5 |    81.25 |      50 |    87.5 | 51,78-84          
+  server.ts        |       0 |        0 |       0 |       0 | 1-21              
+ src/ai            |   75.63 |    82.85 |    87.5 |   75.63 |                   
+  prompts.ts       |     100 |       50 |     100 |     100 | 22                
+  provider.ts      |   52.45 |     82.6 |      75 |   52.45 | 26,31,41-67       
+  tools.ts         |     100 |       90 |     100 |     100 | 42                
+ src/auth          |   97.05 |    94.73 |     100 |   97.05 |                   
+  middleware.ts    |   94.44 |    92.85 |     100 |   94.44 | 42-43             
+  tokens.ts        |     100 |      100 |     100 |     100 |                   
+  totp.ts          |     100 |      100 |     100 |     100 |                   
+ src/demo          |   95.65 |       80 |     100 |   95.65 |
+  seedDemo.ts      |   95.65 |       80 |     100 |   95.65 | 27-28
+ src/docs          |     100 |      100 |     100 |     100 |                   
+  mount.ts         |     100 |      100 |     100 |     100 |                   
+  openapi.ts       |     100 |      100 |     100 |     100 |                   
+ src/ledger        |   94.71 |     84.4 |     100 |   94.71 |                   
+  engine.ts        |   94.71 |     84.4 |     100 |   94.71 | ...57-259,293-294 
+ src/lib           |   95.26 |    71.42 |    92.3 |   95.26 |
+  config.ts        |     100 |       10 |     100 |     100 | 4-27
+  db.ts            |   90.24 |     62.5 |     100 |   90.24 | 42-44,50
+  errors.ts        |     100 |      100 |     100 |     100 |                   
+  logger.ts        |      50 |       50 |     100 |      50 | 4-5               
+  metrics.ts       |     100 |    83.33 |   66.66 |     100 | 4                 
+  password.ts      |     100 |    66.66 |     100 |     100 | 14                
+  rateLimit.ts     |      92 |      100 |      75 |      92 | 6-7               
+  validate.ts      |     100 |      100 |     100 |     100 |                   
+  webhook.ts       |     100 |    85.71 |     100 |     100 | 14,18             
+ src/routes        |    85.5 |    80.09 |     100 |    85.5 |
+  accounts.ts      |   76.98 |    61.29 |     100 |   76.98 | ...38-140,147-151 
+  ai.ts            |     100 |    89.74 |     100 |     100 | 53,62,99-101      
+  auth.ts          |   97.74 |    81.13 |     100 |   97.74 | 46-48
+  disputes.ts      |   86.48 |     90.9 |     100 |   86.48 | 33-34,41-48       
+  operations.ts    |   77.08 |       50 |     100 |   77.08 | 26-36             
+  payments.ts      |   72.94 |    71.42 |     100 |   72.94 | 63-68,86-102      
+  transfers.ts     |   78.94 |    91.66 |     100 |   78.94 | 49-60             
+-------------------|---------|----------|---------|---------|-------------------

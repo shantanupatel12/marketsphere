@@ -1,0 +1,89 @@
+{
+  "info": {
+    "_postman_id": "f70e1c4d-8be8-4d51-8c4a-0c1a8da4a0de",
+    "name": "MarketSphere Marketplace API",
+    "description": "Core MarketSphere catalog, recommendation, auth, cart and order requests. Payment provider is simulated.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "skuId", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "sellerId", "value": "" },
+    { "key": "demoEmail", "value": "customer@marketsphere.demo" },
+    { "key": "demoPassword", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "Browse products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products?limit=24&offset=0" }
+        },
+        {
+          "name": "Popular recommendations",
+          "request": { "method": "GET", "url": "{{baseUrl}}/recommendations?limit=12" }
+        },
+        {
+          "name": "Product detail",
+          "request": { "method": "GET", "url": "{{baseUrl}}/products/{{productId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Customer",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get cart",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/cart" }
+        },
+        {
+          "name": "Add to cart",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"skuId\": \"{{skuId}}\",\n  \"quantity\": 1\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/cart/items/{{skuId}}"
+          }
+        },
+        {
+          "name": "Checkout cart",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/checkout"
+          }
+        },
+        {
+          "name": "My orders",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/orders" }
+        }
+      ]
+    },
+    {
+      "name": "Seller",
+      "item": [
+        {
+          "name": "List my sellers",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/sellers" }
+        },
+        {
+          "name": "List my seller products",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/sellers/{{sellerId}}/products" }
+        }
+      ]
+    }
+  ]
+}

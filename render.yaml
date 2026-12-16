@@ -1,0 +1,27 @@
+# Optional Render blueprint. Configure only the new MarketSphere database.
+services:
+  - type: web
+    name: marketsphere-api
+    runtime: node
+    rootDir: apps/api
+    buildCommand: npm ci --include=dev
+    startCommand: npm run db:migrate && npm run start
+    healthCheckPath: /health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: DATABASE_URL, sync: false }
+      - { key: JWT_SECRET, sync: false }
+      - { key: WEBHOOK_SIGNING_SECRET, sync: false }
+      - { key: CORS_ORIGIN, sync: false }
+      - { key: ANALYTICS_SERVICE_URL, sync: false }
+      - { key: ANALYTICS_SERVICE_KEY, sync: false }
+      - { key: ALLOW_PAYMENT_SIMULATOR, value: "true" }
+      - { key: DEMO_LOGIN_ENABLED, value: "false" }  # passwordless legacy FinCore demo login stays off in production
+      - { key: MARKETPLACE_SEED_PASSWORD, sync: false }
+  - type: web
+    name: marketsphere-analytics
+    runtime: python
+    rootDir: services/analytics
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health

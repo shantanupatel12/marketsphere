@@ -1,0 +1,10 @@
+
+ RUN  v2.1.9 /home/claude/fincore/apps/web
+
+ ✓ tests/api-client.test.ts (6 tests) 6ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  13:16:30
+   Duration  181ms (transform 47ms, setup 0ms, collect 34ms, tests 6ms, environment 0ms, prepare 41ms)
+

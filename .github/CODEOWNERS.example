@@ -1,0 +1,6 @@
+# Rename to CODEOWNERS and replace @your-github-username with your real GitHub username.
+/apps/api/db/migrations/   @your-github-username
+/apps/api/src/ledger/      @your-github-username
+/services/analytics/app/   @your-github-username
+/apps/api/src/ai/          @your-github-username
+/.github/                  @your-github-username

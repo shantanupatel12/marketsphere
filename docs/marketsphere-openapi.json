@@ -1,0 +1,164 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MarketSphere Marketplace API",
+    "version": "1.0.0",
+    "description": "REST API for the MarketSphere marketplace. Payment processing is simulated; the recommendation provider is deterministic and mocked."
+  },
+  "servers": [{ "url": "/api/v1" }],
+  "tags": [
+    { "name": "Catalog" },
+    { "name": "Recommendations" },
+    { "name": "Auth" },
+    { "name": "Cart and orders" },
+    { "name": "Seller" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
+    "schemas": {
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "category": { "type": "string" },
+          "price": { "type": "string", "description": "Decimal currency amount" },
+          "currency": { "type": "string", "example": "INR" },
+          "available_quantity": { "type": "integer" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "requestId": { "type": "string" }
+            },
+            "required": ["code", "message", "requestId"]
+          }
+        },
+        "required": ["error"]
+      }
+    }
+  },
+  "paths": {
+    "/products": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Browse available products",
+        "parameters": [
+          { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 120 } },
+          { "name": "category", "in": "query", "schema": { "type": "string", "maxLength": 80 } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["newest", "price_asc", "price_desc"], "default": "newest" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 24 } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer", "minimum": 0, "default": 0 } }
+        ],
+        "responses": { "200": { "description": "Product page" } }
+      }
+    },
+    "/products/{productId}": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Get product, variants, stock and reviews",
+        "parameters": [{ "name": "productId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": { "description": "Product detail" },
+          "404": { "description": "Product not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/recommendations": {
+      "get": {
+        "tags": ["Recommendations"],
+        "summary": "Get popular or personalized product recommendations",
+        "description": "Pass up to 100 comma-separated product UUIDs as history. If the optional FastAPI service is unavailable, the API returns popular products from its own database.",
+        "parameters": [
+          { "name": "history", "in": "query", "schema": { "type": "string", "maxLength": 4000 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 12 } }
+        ],
+        "responses": { "200": { "description": "Recommendation list and source" } }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Log in with a seeded demo user or registered account",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["email", "password"], "properties": { "email": { "type": "string", "format": "email" }, "password": { "type": "string" } } } } }
+        },
+        "responses": { "200": { "description": "JWT access token" }, "401": { "description": "Invalid credentials" } }
+      }
+    },
+    "/cart": {
+      "get": {
+        "tags": ["Cart and orders"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Get the current customer's cart",
+        "responses": { "200": { "description": "Cart contents" }, "401": { "description": "Not authenticated" } }
+      }
+    },
+    "/cart/items/{skuId}": {
+      "put": {
+        "tags": ["Cart and orders"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Add or update a cart item",
+        "parameters": [{ "name": "skuId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["quantity"], "properties": { "quantity": { "type": "integer", "minimum": 1, "maximum": 100 } } } } }
+        },
+        "responses": { "200": { "description": "Cart item saved" }, "401": { "description": "Not authenticated" } }
+      }
+    },
+    "/checkout": {
+      "post": {
+        "tags": ["Cart and orders"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "Atomically reserve stock and create a pending order",
+        "description": "Check out the current cart, optionally with couponCode, or provide both skuId and quantity for a single-item checkout.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "properties": { "skuId": { "type": "string", "format": "uuid" }, "quantity": { "type": "integer", "minimum": 1, "maximum": 100 }, "couponCode": { "type": "string" } } } } }
+        },
+        "responses": { "201": { "description": "Order and payment intent" }, "409": { "description": "Insufficient inventory" } }
+      }
+    },
+    "/orders": {
+      "get": {
+        "tags": ["Cart and orders"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "List the current user's orders",
+        "responses": { "200": { "description": "Orders" } }
+      }
+    },
+    "/sellers/{sellerId}/products": {
+      "get": {
+        "tags": ["Seller"],
+        "security": [{ "bearerAuth": [] }],
+        "summary": "List products for an owned seller account",
+        "parameters": [{ "name": "sellerId", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Seller products" }, "403": { "description": "Seller ownership check failed" } }
+      }
+    },
+    "/webhooks/mock-payment": {
+      "post": {
+        "tags": ["Cart and orders"],
+        "summary": "Apply an idempotent signed mock-payment event",
+        "description": "Requires X-Provider-Signature. This endpoint simulates payment; it is not a real payment provider.",
+        "parameters": [{ "name": "X-Provider-Signature", "in": "header", "required": true, "schema": { "type": "string" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["id", "type", "data"], "properties": { "id": { "type": "string" }, "type": { "type": "string", "enum": ["payment.succeeded", "payment.failed"] }, "data": { "type": "object", "required": ["provider_ref"], "properties": { "provider_ref": { "type": "string" } } } } } } }
+        },
+        "responses": { "200": { "description": "Event received or recognized as duplicate" }, "401": { "description": "Signature invalid" } }
+      }
+    }
+  }
+}

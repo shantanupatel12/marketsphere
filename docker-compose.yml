@@ -1,0 +1,44 @@
+# Local-only stack. It uses this Compose Postgres service, not a hosted database.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: marketsphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: marketsphere
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketsphere -d marketsphere"]
+      interval: 5s
+      retries: 10
+  api:
+    build: ./apps/api
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://marketsphere:${POSTGRES_PASSWORD}@db:5432/marketsphere
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      WEBHOOK_SIGNING_SECRET: ${WEBHOOK_SIGNING_SECRET:?set WEBHOOK_SIGNING_SECRET in .env}
+      CORS_ORIGIN: http://localhost:3000
+      ANALYTICS_SERVICE_URL: http://analytics:8000
+      ANALYTICS_SERVICE_KEY: ${ANALYTICS_SERVICE_KEY:-}
+      MARKETPLACE_SEED_PASSWORD: ${MARKETPLACE_SEED_PASSWORD:?set MARKETPLACE_SEED_PASSWORD in .env}
+      DEMO_LOGIN_ENABLED: ${DEMO_LOGIN_ENABLED:-false}
+      NODE_ENV: production
+      ALLOW_PAYMENT_SIMULATOR: ${ALLOW_PAYMENT_SIMULATOR:-true}
+      PORT: "4000"
+    ports: ["4000:4000"]
+  analytics:
+    build: ./services/analytics
+    environment:
+      ANALYTICS_SERVICE_KEY: ${ANALYTICS_SERVICE_KEY:-}
+    ports: ["8000:8000"]
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:4000
+    depends_on: [api]
+    ports: ["3000:3000"]
+volumes:
+  pgdata:

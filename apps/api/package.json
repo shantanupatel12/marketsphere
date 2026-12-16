@@ -1,0 +1,44 @@
+{
+  "name": "@fincore/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:seed:marketplace": "tsx scripts/seed-marketplace.ts",
+    "test": "vitest run --config vitest.marketplace.config.ts",
+    "test:marketplace": "vitest run --config vitest.marketplace.config.ts",
+    "test:integration:marketplace": "vitest run --config vitest.marketplace.integration.config.ts",
+    "test:integration": "vitest run --config vitest.config.ts",
+    "incident": "tsx scripts/incident.ts",
+    "ai:eval": "vitest run tests/ai-eval.test.ts",
+    "coverage": "vitest run --coverage",
+    "openapi:export": "tsx scripts/export-openapi.ts"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "@types/swagger-ui-express": "^4.1.8",
+    "@vitest/coverage-v8": "^2.1.9",
+    "supertest": "^7.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^2.1.8"
+  }
+}
