@@ -23,3 +23,19 @@ describe('CORS', () => {
     expect(untrusted.headers['access-control-allow-origin']).toBeUndefined();
   });
 });
+
+describe('marketplace demo login', () => {
+  it('is disabled by default and remains disabled in production even when explicitly enabled', async () => {
+    const disabledApp = buildApp({ env: 'test', marketplaceDemoLoginEnabled: false, rateLimitMax: 1000 });
+    const disabled = await request(disabledApp)
+      .post('/api/v1/auth/marketplace-demo-login')
+      .send({ role: 'customer' });
+    expect(disabled.status).toBe(404);
+
+    const productionApp = buildApp({ env: 'production', marketplaceDemoLoginEnabled: true, rateLimitMax: 1000 });
+    const production = await request(productionApp)
+      .post('/api/v1/auth/marketplace-demo-login')
+      .send({ role: 'customer' });
+    expect(production.status).toBe(404);
+  });
+});

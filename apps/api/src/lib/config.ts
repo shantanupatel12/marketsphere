@@ -25,6 +25,7 @@ export function loadConfig(env = process.env) {
     allowSimulator: env.ALLOW_PAYMENT_SIMULATOR === 'true',
     // Demo only: one-click login for the six fixed demo accounts. OFF by default. Never enable on a real system.
     demoLoginEnabled: env.DEMO_LOGIN_ENABLED === 'true',
+    marketplaceDemoLoginEnabled: env.MARKETPLACE_DEMO_LOGIN_ENABLED === 'true',
     demoPassword: env.SEED_DEMO_PASSWORD && env.SEED_DEMO_PASSWORD.length >= 12 ? env.SEED_DEMO_PASSWORD : undefined,
     rateLimitMax: Number(env.RATE_LIMIT_MAX || 300),
   };

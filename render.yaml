@@ -17,6 +17,7 @@ services:
       - { key: ANALYTICS_SERVICE_KEY, sync: false }
       - { key: ALLOW_PAYMENT_SIMULATOR, value: "true" }
       - { key: DEMO_LOGIN_ENABLED, value: "false" }  # passwordless legacy FinCore demo login stays off in production
+      - { key: MARKETPLACE_DEMO_LOGIN_ENABLED, value: "false" }
       - { key: MARKETPLACE_SEED_PASSWORD, sync: false }
   - type: web
     name: marketsphere-analytics
