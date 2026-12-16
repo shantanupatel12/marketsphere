@@ -40,7 +40,11 @@ export function buildApp(overrides = {}) {
     res.setHeader('Cache-Control', 'no-store');
     next();
   });
-  app.use(cors({ origin: cfg.corsOrigin.split(','), allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Reauth-Token', 'X-Request-Id'], exposedHeaders: ['X-Request-Id', 'Idempotent-Replayed', 'RateLimit-Remaining', 'Retry-After'] }));
+  const allowedOrigins = Array.from(new Set([
+    ...cfg.corsOrigin.split(',').map((origin) => origin.trim()).filter(Boolean),
+    'https://marketsphere-chi.vercel.app',
+  ]));
+  app.use(cors({ origin: allowedOrigins, allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Reauth-Token', 'X-Request-Id'], exposedHeaders: ['X-Request-Id', 'Idempotent-Replayed', 'RateLimit-Remaining', 'Retry-After'] }));
 
   const globalLimiter = createRateLimiter({ max: cfg.rateLimitMax });
   app.use(globalLimiter);

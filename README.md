@@ -2,6 +2,15 @@
 
 MarketSphere is a multi-vendor e-commerce platform built with Next.js, Express (TypeScript), PostgreSQL and a FastAPI recommendation service. It includes catalog, cart, checkout, orders and a seller dashboard. Stock reservation, duplicate payment events, duplicate refunds and seller data isolation were verified with integration tests on PostgreSQL. Payments and AI responses are mocked for this assessment. Other partial features and known limitations are listed in the README.
 
+## Live deployment
+
+- Storefront: [marketsphere-chi.vercel.app](https://marketsphere-chi.vercel.app)
+- API: [marketsphere-h4cf.onrender.com](https://marketsphere-h4cf.onrender.com)
+- API liveness: [`/health`](https://marketsphere-h4cf.onrender.com/health)
+- API readiness: [`/ready`](https://marketsphere-h4cf.onrender.com/ready)
+
+The storefront and API use the same production deployment. The API's mock payment flow is for controlled demonstrations only; it is not a payment provider.
+
 ## Architecture
 
 ```mermaid
@@ -65,7 +74,7 @@ The API source uses the existing `/api/v1/docs` Swagger UI for the original FinC
 
 ## Assessment status
 
-These are the 15 assessment headings retained from the source project. Statuses describe the current MarketSphere copy and evidence available here; they do not imply that the original financial workflows are marketplace features.
+These are the 15 assessment headings retained from the source project. Statuses describe the current MarketSphere copy and evidence available here; they do not imply that the original financial workflows are marketplace features. Detailed inherited assessment documents are preserved in [`docs/archive/financial-assessments/`](docs/archive/financial-assessments/).
 
 | # | Assessment | Status | Evidence / limitation |
 |---:|---|---|---|
@@ -99,11 +108,11 @@ No source FinCore or MediCore database was accessed. The payment in the browser 
 
 ## Checks and current limits
 
-**Latest local checks:** `apps/api`: `npm run typecheck` passed; `npm test` passed 7/7 isolated tests; `npm run test:integration:marketplace` passed 4/4 against the existing MarketSphere PostgreSQL database. `apps/web`: `npm run typecheck` passed, `npm test` passed 12/12, and `npm run build` passed. `services/analytics`: `python -m pytest -q` passed 12/12 with one upstream Starlette/httpx deprecation warning. The integration suite used unique fixtures and cleanup; no seed was rerun.
+**Latest local checks:** `apps/api`: `npm run typecheck` passed; `npm test` passed 8/8 isolated tests; `npm run test:integration:marketplace` previously passed 4/4 against the existing MarketSphere PostgreSQL database. `apps/web`: `npm run typecheck` passed, `npm test` passed 15/15, and `npm run build` passed. `services/analytics`: `python -m pytest -q` previously passed 12/12 with one upstream Starlette/httpx deprecation warning. The integration suite used unique fixtures and cleanup; no seed was rerun.
 
 Docker/Compose builds, hosted GitHub Actions, Render/Vercel deployment, external payment providers, encrypted backups, and restore drills are not verified here. One-click MarketSphere demo login is limited to non-production; the Render blueprint keeps the legacy FinCore passwordless demo login disabled.
 
-## Deployment steps (instructions only; no deployment performed)
+## Deployment configuration
 
 Use a new, empty MarketSphere database. Before any first migration or seed, verify the connection points to the new MarketSphere database and that it is not the FinCore or MediCore database. The API's Render start command runs migrations, so do not attach an unverified database.
 
@@ -111,7 +120,7 @@ Use a new, empty MarketSphere database. Before any first migration or seed, veri
 2. Set these environment variable **names** in the API service: `NODE_ENV`, `PORT`, `DATABASE_URL`, `JWT_SECRET`, `WEBHOOK_SIGNING_SECRET`, `CORS_ORIGIN`, `MARKETPLACE_SEED_PASSWORD`, `DEMO_LOGIN_ENABLED`, `ALLOW_PAYMENT_SIMULATOR`, `ANALYTICS_SERVICE_URL`, `ANALYTICS_SERVICE_KEY`. Keep secret values only in the hosting dashboard; leave the legacy passwordless demo login disabled.
 3. Optionally create a second Render web service for FastAPI, root directory `services/analytics`, build command `pip install -r requirements.txt`, start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, and health-check path `/health`. Set `ANALYTICS_SERVICE_KEY` there to the same secret used by the API, then set the API's `ANALYTICS_SERVICE_URL` to this service. If analytics is unavailable, the API still serves popular products.
 4. For a separate new empty database only, confirm the target before the first migration and set `MARKETPLACE_SEED_PASSWORD` before seeding once with `npm run db:seed:marketplace`. The Phase 3 MarketSphere database is already seeded; do not rerun it.
-5. Import the repository in Vercel, set the root directory to `apps/web`, select Next.js, and set the environment variable name `NEXT_PUBLIC_API_BASE_URL` to the public Render API origin. Redeploy after setting it.
-6. Set the API's `CORS_ORIGIN` to the deployed Vercel origin. Verify API `/health`, load the storefront, and sign in with one of the seeded users.
+5. Import the repository in Vercel, set the root directory to `apps/web`, select Next.js, and set `NEXT_PUBLIC_API_BASE_URL` to `https://marketsphere-h4cf.onrender.com`. The web app also falls back to this API in production if the variable is missing or points at localhost.
+6. Set the API's `CORS_ORIGIN` to `https://marketsphere-chi.vercel.app`. Verify API `/health` and `/ready`, load the storefront, and sign in with one of the seeded users.
 
-No deploy, database connection, migration, seed, push, or secret-value disclosure was performed for this Phase 4 assignment.
+The deployment settings above describe the current services. The live endpoints are listed at the top of this document.

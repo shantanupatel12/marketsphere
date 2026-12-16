@@ -1,8 +1,54 @@
 // Tiny API client. The access token lives in memory plus sessionStorage (cleared when the tab closes).
-const BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4000';
+const PRODUCTION_API_BASE = 'https://marketsphere-h4cf.onrender.com';
+const LOCAL_API_BASE = 'http://localhost:4000';
+
+export function resolveApiBase(configuredBase?: string, nodeEnv = process.env.NODE_ENV) {
+  const configured = configuredBase?.trim();
+  let useProductionFallback = !configured;
+  if (nodeEnv === 'production' && configured) {
+    try {
+      useProductionFallback = ['localhost', '127.0.0.1', '::1'].includes(new URL(configured).hostname);
+    } catch {
+      useProductionFallback = false;
+    }
+  }
+  const base = nodeEnv === 'production' && useProductionFallback
+    ? PRODUCTION_API_BASE
+    : configured || LOCAL_API_BASE;
+  return base.replace(/\/+$/, '');
+}
+
+export const API_BASE_URL = resolveApiBase(process.env.NEXT_PUBLIC_API_BASE_URL, process.env.NODE_ENV);
+export const API_HEALTH_CHECK_ATTEMPTS = 8;
+const API_HEALTH_TIMEOUT_MS = 6_000;
+const API_HEALTH_RETRY_DELAY_MS = 1_000;
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public requestId?: string) { super(message); }
+}
+
+export async function waitForApi(onAttempt?: (attempt: number, total: number) => void) {
+  for (let attempt = 1; attempt <= API_HEALTH_CHECK_ATTEMPTS; attempt++) {
+    onAttempt?.(attempt, API_HEALTH_CHECK_ATTEMPTS);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), API_HEALTH_TIMEOUT_MS);
+    try {
+      const response = await fetch(`${API_BASE_URL}/health`, {
+        method: 'GET',
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (response.ok) return;
+    } catch {
+      // Retry transient network and cold-start failures below.
+    } finally {
+      clearTimeout(timeout);
+    }
+    if (attempt < API_HEALTH_CHECK_ATTEMPTS) {
+      await new Promise<void>((resolve) => setTimeout(resolve, API_HEALTH_RETRY_DELAY_MS));
+    }
+  }
+  throw new ApiError(0, 'NETWORK', 'The server did not respond after repeated health checks. Please try again.');
 }
 
 let token: string | null = null;
@@ -25,7 +71,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   if (opts.reauth) headers['X-Reauth-Token'] = opts.reauth;
   let res: Response;
   try {
-    res = await fetch(`${BASE}/api/v1${path}`, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    res = await fetch(`${API_BASE_URL}/api/v1${path}`, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
   } catch {
     throw new ApiError(0, 'NETWORK', 'Cannot reach the server. A free-tier server may be waking up (up to ~50s). Try again.');
   }

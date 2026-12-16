@@ -1,6 +1,6 @@
 // The ledger engine. Every movement of money goes through postEntry(), inside one DB transaction.
 //
-// Concurrency decisions (also written up in docs/assessments/07):
+// Concurrency decisions:
 //  * Pessimistic row locks. Both accounts are locked with SELECT ... FOR UPDATE, always in id order,
 //    so two transfers that touch the same accounts queue up and can never deadlock each other.
 //  * The balance check happens AFTER the lock, so two concurrent debits cannot both pass the check.

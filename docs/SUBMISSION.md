@@ -1,16 +1,14 @@
-# Submission package — FinCore
+# MarketSphere deployment and demo
 
-1. Public GitHub repository: `https://github.com/shantanupatel12/fincore`
-2. Live URL (web): `https://fincore-web-ecru.vercel.app` — API base: `https://fincore-api-a8cz.onrender.com` (free tier sleeps ~50 s)
-3. Unlisted YouTube demo: `<pending>`
-4. Description (4–5 lines): FinCore is a simulated digital wallet with a double-entry PostgreSQL ledger. Transfers are atomic, idempotent and concurrency-safe, with reversals, refunds, disputes and statements. Payments arrive through HMAC-signed webhooks with replay protection (provider simulated). A Python FastAPI service does Decimal fee, interest and risk-flag calculations. A mock-model AI assistant can propose transfers that only a human can approve. Built with Express + TypeScript, Next.js, PostgreSQL, 78 API test cases currently present (pending GitHub Actions verification on the final code) and an incident drill.
-5. PDF report: use README + `docs/evidence/` + `docs/REQUIREMENTS_CHECKLIST.md`.
+- Repository: [shantanupatel12/marketsphere](https://github.com/shantanupatel12/marketsphere)
+- Storefront: [marketsphere-chi.vercel.app](https://marketsphere-chi.vercel.app)
+- API: [marketsphere-h4cf.onrender.com](https://marketsphere-h4cf.onrender.com)
+- API health: [`/health`](https://marketsphere-h4cf.onrender.com/health) and [`/ready`](https://marketsphere-h4cf.onrender.com/ready)
 
-## Demo Access (for evaluators)
+MarketSphere is a multi-vendor storefront with a PostgreSQL-backed Express API and optional FastAPI recommendations. The catalog, cart, checkout and payment simulator are implemented; payments and recommendation AI are mocked, not connected to external providers.
 
-- **Available roles:** `alice@fincore.demo` (`customer`), `bob@fincore.demo` (`customer`), `support@fincore.demo` (`support_agent`), `ops@fincore.demo` (`operations_analyst`), `finance@fincore.demo` (`finance_admin`), `admin@fincore.demo` (`platform_admin`).
-- **How it works:** On the Login page (hidden on Sign Up), click any card under **Try a Demo Account** (`POST /api/v1/auth/demo-login`). Login is **passwordless** (`DEMO_LOGIN_ENABLED=true` on the backend; disabled by default). Accounts and initial balances seed automatically on first use.
-- **Step-up credentials:** Without `SEED_DEMO_PASSWORD` set on the backend, random unguessable passwords are generated so password login and step-up checks remain blocked. Set `SEED_DEMO_PASSWORD` (12+ chars) in the Render dashboard only if step-up actions (large transfers, refunds, AI approval) should accept a deployer-chosen password.
-- **Required live environment variables:** Render API needs `DEMO_LOGIN_ENABLED=true` and `CORS_ORIGIN=https://fincore-web-ecru.vercel.app`; Vercel Web needs `NEXT_PUBLIC_API_BASE_URL=https://fincore-api-a8cz.onrender.com`.
+## Login and demo access
 
-**Do not claim** CI green, deployment, HTTPS or backups until you have real evidence for each.
+The seeded MarketSphere users are `customer@marketsphere.demo`, `seller@marketsphere.demo`, `warehouse@marketsphere.demo`, `support@marketsphere.demo`, and `admin@marketsphere.demo`. Production login uses the password set when the MarketSphere seed was run; passwords are not documented here. One-click MarketSphere demo login is disabled in production. Keep the legacy passwordless FinCore demo login disabled.
+
+The mock payment simulator is suitable only for controlled demonstrations. It is not a real payment provider and should not be enabled for public commerce.

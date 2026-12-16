@@ -9,7 +9,7 @@ import {
   Minus, Package, Plus, ReceiptText, RefreshCw, RotateCcw, Search, ShieldCheck,
   ShoppingBag, Sparkles, Star, Store, Trash2, Truck, Users, Warehouse, X,
 } from 'lucide-react';
-import { api, ApiError, loadToken, money, setToken, setUnauthorizedHandler } from '@/lib/api';
+import { api, ApiError, API_HEALTH_CHECK_ATTEMPTS, loadToken, money, setToken, setUnauthorizedHandler, waitForApi } from '@/lib/api';
 
 type User = { id: string; email: string; role: string; fullName?: string; full_name?: string };
 type Product = {
@@ -267,11 +267,19 @@ function SignIn({ onComplete, showNotice }: { onComplete: (result: any) => void;
   const [fields, setFields] = useState({ email: '', password: '', fullName: '' });
   const [busyRole, setBusyRole] = useState('');
   const [busy, setBusy] = useState(false);
+  const [waking, setWaking] = useState(false);
+  const [wakeAttempt, setWakeAttempt] = useState(1);
   const [error, setError] = useState('');
   const update = (key: keyof typeof fields) => (event: React.ChangeEvent<HTMLInputElement>) => setFields({ ...fields, [key]: event.target.value });
+  const checkApi = async () => {
+    setWaking(true);
+    try { await waitForApi((attempt) => setWakeAttempt(attempt)); }
+    finally { setWaking(false); }
+  };
   const demoLogin = async (role: string) => {
     setError(''); setBusyRole(role);
     try {
+      await checkApi();
       const result = await api('/auth/marketplace-demo-login', { method: 'POST', body: { role } });
       onComplete(result);
       showNotice(`Welcome to MarketSphere, ${ROLE_LABEL[role]}.`);
@@ -281,6 +289,7 @@ function SignIn({ onComplete, showNotice }: { onComplete: (result: any) => void;
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setError('');
     try {
+      await checkApi();
       if (mode === 'register') {
         await api('/auth/register', { method: 'POST', body: { email: fields.email, fullName: fields.fullName, password: fields.password } });
       }
@@ -306,10 +315,11 @@ function SignIn({ onComplete, showNotice }: { onComplete: (result: any) => void;
           <label>Email address<input type="email" autoComplete="username" value={fields.email} onChange={update('email')} required placeholder="you@example.com" /></label>
           <label>Password<input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={fields.password} onChange={update('password')} required minLength={mode === 'register' ? 10 : 1} placeholder={mode === 'register' ? 'At least 10 characters' : 'Enter your password'} /></label>
           {error && <ErrorState text={error} />}
-          <button className="button button-primary full-button" disabled={busy}>{busy ? <><Spinner /> Please wait</> : <>{mode === 'login' ? 'Sign in' : 'Create account'} <ArrowRight size={17} /></>}</button>
+          {waking && <p className="muted" role="status" aria-live="polite"><Spinner /> Waking the server (health check {wakeAttempt} of {API_HEALTH_CHECK_ATTEMPTS}). This can take around 50 seconds.</p>}
+          <button className="button button-primary full-button" disabled={busy}>{busy ? <><Spinner /> {waking ? 'Waking server…' : 'Please wait'}</> : <>{mode === 'login' ? 'Sign in' : 'Create account'} <ArrowRight size={17} /></>}</button>
         </form>
         <div className="auth-toggle">{mode === 'login' ? 'New to MarketSphere?' : 'Already have an account?'} <button onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button></div>
-        {mode === 'login' && <div className="demo-access"><div className="demo-divider"><span>OR EXPLORE A DEMO</span></div><p>One click into a seeded role. Demo access never creates accounts.</p><div className="demo-role-grid">
+        {mode === 'login' && process.env.NODE_ENV !== 'production' && <div className="demo-access"><div className="demo-divider"><span>OR EXPLORE A DEMO</span></div><p>One click into a seeded role. Demo access never creates accounts.</p><div className="demo-role-grid">
           {DEMO_ROLES.map(({ role, title, detail, icon: Icon }) => <button key={role} className="demo-role" disabled={!!busyRole} onClick={() => demoLogin(role)}>
             <span className="demo-role-icon"><Icon size={18} /></span><span><strong>{title}</strong><small>{detail}</small></span>{busyRole === role ? <Spinner /> : <ArrowRight size={15} />}
           </button>)}

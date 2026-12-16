@@ -1,5 +1,37 @@
 import { describe, it, expect, vi } from 'vitest';
-import { money, newKey, ApiError, api, setToken, setUnauthorizedHandler } from '../src/lib/api';
+import {
+  API_BASE_URL, API_HEALTH_CHECK_ATTEMPTS, money, newKey, ApiError, api, resolveApiBase,
+  setToken, setUnauthorizedHandler, waitForApi,
+} from '../src/lib/api';
+
+describe('API base URL', () => {
+  it('uses the verified Render API in production when configuration is absent or local', () => {
+    expect(resolveApiBase(undefined, 'production')).toBe('https://marketsphere-h4cf.onrender.com');
+    expect(resolveApiBase('http://localhost:4000/', 'production')).toBe('https://marketsphere-h4cf.onrender.com');
+  });
+
+  it('preserves configured remote origins, strips trailing slashes, and keeps localhost for development', () => {
+    expect(resolveApiBase('https://api.example.test///', 'production')).toBe('https://api.example.test');
+    expect(resolveApiBase(undefined, 'development')).toBe('http://localhost:4000');
+  });
+
+  it('checks the API health endpoint and stops after a bounded number of failures', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('', { status: 503 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.useFakeTimers();
+    try {
+      const waiting = waitForApi();
+      const rejection = expect(waiting).rejects.toMatchObject({ code: 'NETWORK' });
+      await vi.runAllTimersAsync();
+      await rejection;
+      expect(fetchMock).toHaveBeenCalledTimes(API_HEALTH_CHECK_ATTEMPTS);
+      expect(fetchMock).toHaveBeenCalledWith(`${API_BASE_URL}/health`, expect.objectContaining({ method: 'GET' }));
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+});
 
 describe('money formatting (display only, string based)', () => {
   it('groups thousands and keeps 2 decimals without using floats', () => {
