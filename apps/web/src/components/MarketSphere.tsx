@@ -28,6 +28,9 @@ const DEMO_ROLES = [
   { role: 'support', title: 'Support', detail: 'Resolve customer requests', icon: Headphones },
   { role: 'admin', title: 'Admin', detail: 'Oversee the marketplace', icon: ShieldCheck },
 ];
+const VISIBLE_DEMO_ROLES = process.env.NODE_ENV === 'production'
+  ? DEMO_ROLES.filter(({ role }) => role === 'customer' || role === 'seller')
+  : DEMO_ROLES;
 const ROLE_HOME: Record<string, string> = {
   customer: '/', seller: '/seller', warehouse: '/warehouse', support: '/support', admin: '/admin',
 };
@@ -319,8 +322,8 @@ function SignIn({ onComplete, showNotice }: { onComplete: (result: any) => void;
           <button className="button button-primary full-button" disabled={busy}>{busy ? <><Spinner /> {waking ? 'Waking server…' : 'Please wait'}</> : <>{mode === 'login' ? 'Sign in' : 'Create account'} <ArrowRight size={17} /></>}</button>
         </form>
         <div className="auth-toggle">{mode === 'login' ? 'New to MarketSphere?' : 'Already have an account?'} <button onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button></div>
-        {mode === 'login' && process.env.NODE_ENV !== 'production' && <div className="demo-access"><div className="demo-divider"><span>OR EXPLORE A DEMO</span></div><p>One click into a seeded role. Demo access never creates accounts.</p><div className="demo-role-grid">
-          {DEMO_ROLES.map(({ role, title, detail, icon: Icon }) => <button key={role} className="demo-role" disabled={!!busyRole} onClick={() => demoLogin(role)}>
+        {mode === 'login' && <div className="demo-access"><div className="demo-divider"><span>OR EXPLORE A DEMO</span></div><p>One click into a seeded role. Demo access never creates accounts.</p><div className="demo-role-grid">
+          {VISIBLE_DEMO_ROLES.map(({ role, title, detail, icon: Icon }) => <button key={role} className="demo-role" disabled={!!busyRole} onClick={() => demoLogin(role)}>
             <span className="demo-role-icon"><Icon size={18} /></span><span><strong>{title}</strong><small>{detail}</small></span>{busyRole === role ? <Spinner /> : <ArrowRight size={15} />}
           </button>)}
         </div></div>}

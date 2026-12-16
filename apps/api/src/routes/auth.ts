@@ -116,10 +116,11 @@ export function authRoutes(cfg) {
   // MarketSphere's demo path only signs in pre-seeded users; it never creates or mutates demo accounts.
   r.post('/marketplace-demo-login', async (req, res, next) => {
     try {
-      if (cfg.env === 'production' || !cfg.marketplaceDemoLoginEnabled) {
+      if (!cfg.marketplaceDemoLoginEnabled) throw new AppError(404, 'NOT_FOUND', 'Not found');
+      const { role } = parse(z.object({ role: z.enum(['customer', 'seller', 'warehouse', 'support', 'admin']) }), req.body);
+      if (cfg.env === 'production' && role !== 'customer' && role !== 'seller') {
         throw new AppError(404, 'NOT_FOUND', 'Not found');
       }
-      const { role } = parse(z.object({ role: z.enum(['customer', 'seller', 'warehouse', 'support', 'admin']) }), req.body);
       const email = `${role}@marketsphere.demo`;
       const { rows } = await query('SELECT * FROM users WHERE email=$1 AND role=$2', [email, role]);
       const user = rows[0];
